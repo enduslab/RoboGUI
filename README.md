@@ -1,5 +1,7 @@
 # RoboGUI — Robocopy 图形化拷贝客户端
 
+<a id="zh"></a>**中文** · [English](#english)
+
 一个基于 Windows 内置 `robocopy` 的桌面客户端（.NET 8 + WPF）：在界面上勾选源目录/文件、生成并预览 robocopy 参数、实时显示进度与速度、完成后给出可筛选/可导出的结果报告。不重新实现复制内核，复制语义全部交给 robocopy。
 
 ## 功能
@@ -95,4 +97,109 @@ src/RoboGUI.Core/          纯逻辑（无 UI 依赖，可单测）
   Settings/                AppSettings、SettingsStore
 src/RoboGUI.App/           WPF MVVM（MainWindow、ReportWindow、ViewModel）
 tests/RoboGUI.Core.Tests/  xUnit 测试（含真跑 robocopy 的端到端用例）
+```
+
+---
+
+<a id="english"></a>
+
+# RoboGUI — A graphical copy client for Robocopy
+
+[中文](#zh) · **English**
+
+A desktop client (.NET 8 + WPF) built on top of the `robocopy` command that ships with Windows: check source folders and files in the UI, generate and preview robocopy arguments, watch progress and speed in real time, and get a filterable, exportable result report when the run finishes. It does not reimplement the copy engine — all copy semantics are delegated to robocopy.
+
+## Features
+
+- **Source tree**: recursive scan with tri-state checkboxes that cascade between parents and children (unchecking a parent unchecks its subfolders); every first-level folder shows the recursive file count and size (subfolders included).
+- **File panel**: clicking a folder lists its direct files (the first 200 by default, plus the total count and size; "Show more / Show all" and name filtering are available). All files are selected by default and can be unchecked individually; unchecked files and folders are turned into `/XF` and `/XD` respectively (absolute paths).
+- **Options**: destination layout (`dest\source-name\...` or flattened `dest\...`), copy mode (`/E` copy or `/MIR` mirror — mirror requires an explicit confirmation), `/MT` threads, `/R` retries, `/W` wait, `/XJ`, `/V`, `/FP /BYTES /TS`, `/DCOPY:DAT`, dry run `/L`, and the small-file packing channel.
+- **Preflight**: source/destination nesting checks, multi-source destination conflicts, free disk space, existing destination content and command-line length limits.
+- **Command preview**: shows the final robocopy command line in real time; it can be copied to the clipboard.
+- **Dry run `/L`**: only lists what would be copied or skipped, writes nothing, and does not require the mirror confirmation.
+- **Execution**: progress bar (processed bytes / total bytes), current speed, estimated time remaining, the file currently being written, and copied / skipped / failed counters; cancelling kills the process tree and removes partially written destination files.
+- **Pause / resume**: press "Pause" during a copy — the running robocopy process is stopped immediately, partially written destination files are removed, and the unfinished job units together with the options in effect at that moment are saved as a resume point (`%LOCALAPPDATA%\RoboGUI\paused\<id>.json`). The "Paused copy jobs" panel on the main window lists the resume points (remaining files and bytes, completed count, pause time); "Resume" re-runs the remaining job units (files that were already copied are skipped automatically by robocopy / the packing channel) and "Discard" deletes the resume point. Several paused jobs can coexist; a dry run `/L` does not save a resume point (it is handled as a cancel).
+- **Report**: a report window opens automatically when the run ends — summary cards (copied / skipped / extra in destination / failed or mismatched / bytes / elapsed), per-unit summaries, a filterable and searchable detail table, CSV / HTML export, and "Retry failed only" (re-copies the failed files using a file-name whitelist). Every run is archived to `%LOCALAPPDATA%\RoboGUI\runs\<timestamp>\` (`report.json`, `robocopy.log`, `commands.txt`); the 30 most recent runs are kept by default.
+- **Run history**: the "History" tab lists the archives and lets you reopen their reports.
+- **Dark mode / language switch**: the right side of the title bar switches between the light and dark themes and between the Chinese and English UI (applied instantly; the choice is stored in the settings).
+- **Remembered settings**: source and destination paths, all options, theme and language are stored in `%LOCALAPPDATA%\RoboGUI\settings.json` and saved on exit.
+
+## Requirements
+
+- Windows 10/11 (x64).
+- Development / build: .NET 8 SDK.
+- Running: .NET 8 Desktop Runtime, or use the self-contained publish (below).
+
+## Build and run
+
+```powershell
+dotnet build RoboGUI.sln
+dotnet test tests\RoboGUI.Core.Tests\RoboGUI.Core.Tests.csproj
+dotnet run --project src\RoboGUI.App\RoboGUI.App.csproj
+```
+
+Self-contained single-file publish:
+
+```powershell
+dotnet publish src\RoboGUI.App\RoboGUI.App.csproj -c Release -r win-x64 --self-contained true `
+  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist\win-x64
+```
+
+This produces `dist\win-x64\RoboGUI.exe`, which runs without installing the .NET runtime.
+
+## Small-file packing channel (optional)
+
+With the packing channel enabled, each job unit:
+
+1. enumerates the files and applies incremental skipping (a file that already exists in the destination with the same size and modification time is recorded as "skipped");
+2. writes the files to transfer into a single **PAX TAR** stream (containing `.robogui-manifest.json` with the path, size, exact modification-time ticks, attributes and SHA-256 of every file) at `<destination>\.robogui-staging-xxxx\pack.tar`;
+3. streams the archive out to the final paths while computing SHA-256 on the fly and verifying every file against the manifest; files that fail verification are deleted and counted as "failed";
+4. restores exact modification times and attributes, then deletes the temporary archive and staging folder;
+5. falls back to plain robocopy for the **whole unit** — and logs the reason — if the unit contains ADS (alternate data streams) / EFS-encrypted / sparse files, symbolic links or junction directories;
+6. deletes files that were already unpacked but incomplete when the run is cancelled.
+
+### Benchmark comparison (measured on this machine, for reference only)
+
+Test setup: 3,000 files × 2,048 B (6,000 KB in total across 60 folders), destination on the same local disk; run `PackBenchmarkTests` with `ROBOGUI_BENCH=1` first.
+
+| Method | Elapsed |
+|---|---|
+| robocopy `/MT:16` | 5.67 s |
+| Packing channel (TAR + SHA-256 verification) | 10.70 s |
+
+Conclusions and recommendations:
+
+- **Local disk ↔ local disk (same disk or SSD)**: packing is usually slower (an extra pack read, an unpack write and two SHA-256 passes); leave it off by default.
+- **High-latency network shares**: the transfer phase can be merged into a single stream, but unpacking still creates files one by one on the destination, so the overall gain is small and may even be negative.
+- Packing is more likely to pay off on **slow removable media**, or when **one side is a slow link and the unpacking side is a local disk**. Try a small sample before enabling it.
+
+## Known limitations
+
+- The packing channel does not compress (no gzip).
+- The packing channel's incremental check only compares "size + modification time".
+- `/XF` and `/XD` use absolute paths (relative `/XF` paths were measured to have no effect in robocopy).
+- "Retry failed only" retries by file name (robocopy file arguments do not accept paths), so same-named files are copied along the way (identical content is skipped); when more than 80 files failed, the whole unit is re-run instead.
+- `/MIR` mirror mode requires manual confirmation and a dry run first; retrying failed items always forces `/E`.
+- After a cancel, an overflowed destination FileSystemWatcher buffer may leave undetected partial files behind; the log tells you to re-run.
+- Pausing works at job-unit granularity: resuming re-runs the unit that was interrupted (files already done are skipped per robocopy rules). **Closing the window while a copy is running pauses it automatically and waits for the resume point to be saved before exiting** (closing during a dry run `/L` is handled as a cancel; if it takes more than 30 seconds the window is closed anyway).
+- Report details are capped at 300,000 items; beyond that only the counters are kept.
+- Archives keep the 30 most recent runs by default; there is no UI to clean them up manually.
+- The Chinese/English switch covers UI text, the main status and progress messages, report text and exit-code descriptions; preflight messages and a few auxiliary log texts are still Chinese only.
+- No scheduled jobs, VSS (files in use) or ACL/owner copying yet.
+
+## Project structure
+
+```
+src/RoboGUI.Core/          pure logic (no UI dependency, unit-testable)
+  Models/                  DirNode (tri-state selection + exclusion sets), CopyPlan, RobocopyOptions
+  Scanning/                DirectoryScanner, DestinationWatcher
+  Planning/                CopyPlanner, RetryPlanner, PartialFileCleaner
+  Robocopy/                RobocopyArgumentBuilder, RobocopyRunner, RobocopyLogParser,
+                           CopyJobExecutor (progress / report / packing orchestration), ExitCodeInterpreter
+  Progress/                CopyProgressTracker (progress, speed, ETA)
+  Packing/                 PackCopyService, PackSupport, HashingReadStream
+  Reporting/               CopyReport/ReportItem, ReportExporter, ReportStore
+  Settings/                AppSettings, SettingsStore
+src/RoboGUI.App/           WPF MVVM (MainWindow, ReportWindow, view models)
+tests/RoboGUI.Core.Tests/  xUnit tests (including end-to-end cases that really run robocopy)
 ```
