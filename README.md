@@ -99,6 +99,10 @@ src/RoboGUI.App/           WPF MVVM（MainWindow、ReportWindow、ViewModel）
 tests/RoboGUI.Core.Tests/  xUnit 测试（含真跑 robocopy 的端到端用例）
 ```
 
+## 开源协议
+
+[MIT](LICENSE) © 2026 zhaiyu
+
 ---
 
 <a id="english"></a>
@@ -203,3 +207,7 @@ src/RoboGUI.Core/          pure logic (no UI dependency, unit-testable)
 src/RoboGUI.App/           WPF MVVM (MainWindow, ReportWindow, view models)
 tests/RoboGUI.Core.Tests/  xUnit tests (including end-to-end cases that really run robocopy)
 ```
+
+## License
+
+[MIT](LICENSE) © 2026 zhaiyu
