@@ -92,6 +92,42 @@ public sealed class CopyProgressTrackerTests
     }
 
     [Fact]
+    public void Rate_StaysPositive_WhenParsedBytesCatchUpWithWrites()
+    {
+        // 回归：采样与速度计算若用不同口径（采样把本单元已解析字节算两遍），
+        // 窗口基线会大于当前传输值，速度被算成 0，界面上的速度/剩余时间变成"—"。
+        var tracker = CreateStarted();
+
+        tracker.OnProcessWrite(600, T0.AddSeconds(1));
+        tracker.OnFileEvent(new RobocopyFileLine(CopyItemKind.NewFile, 500, @"C:\src\a", false), T0.AddSeconds(2));
+        tracker.OnProcessWrite(700, T0.AddSeconds(6));
+        tracker.OnFileEvent(new RobocopyFileLine(CopyItemKind.NewFile, 100, @"C:\src\b", false), T0.AddSeconds(7));
+        tracker.OnProcessWrite(900, T0.AddSeconds(8));
+
+        var snapshot = tracker.Snapshot(T0.AddSeconds(8.5));
+
+        Assert.True(snapshot.BytesPerSecond > 1, $"rate={snapshot.BytesPerSecond}");
+        Assert.NotNull(snapshot.Remaining);
+    }
+
+    [Fact]
+    public void Rate_HoldsLastValue_WhenNoNewBytesArrive()
+    {
+        // 回归：窗口内没有新字节时保持上一次的速度，而不是衰减成 0。
+        var tracker = CreateStarted();
+
+        tracker.OnProcessWrite(600, T0.AddSeconds(1));
+        var first = tracker.Snapshot(T0.AddSeconds(2));
+        Assert.True(first.BytesPerSecond > 0, $"rate={first.BytesPerSecond}");
+
+        tracker.OnFileEvent(new RobocopyFileLine(CopyItemKind.NewFile, 0, @"C:\src\empty1", false), T0.AddSeconds(6));
+        tracker.OnFileEvent(new RobocopyFileLine(CopyItemKind.NewFile, 0, @"C:\src\empty2", false), T0.AddSeconds(6.5));
+        var later = tracker.Snapshot(T0.AddSeconds(7));
+
+        Assert.Equal(first.BytesPerSecond, later.BytesPerSecond);
+    }
+
+    [Fact]
     public void DirectoryLines_AreIgnored()
     {
         var tracker = CreateStarted();

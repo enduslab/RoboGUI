@@ -6,7 +6,7 @@
 
 ## 功能
 
-- **源目录树**：递归扫描，支持父子联动三态勾选（取消父目录会级联子目录），一级目录显示递归的文件数与大小（含子目录）。
+- **源目录树**：递归扫描，支持父子联动三态勾选（取消父目录会级联子目录），每一级目录都显示递归的文件数与大小（含子目录）。
 - **文件面板**：点击目录列出直属文件（默认前 200 条 + 总数/体积，可“显示更多/全部”、按名称过滤），默认全选，可单独取消文件；取消勾选的文件与目录分别生成 `/XF`、`/XD`（绝对路径）。
 - **选项**：目标结构（`目标\源名\...` 或 `目标\...` 展开）、拷贝方式（`/E` 复制 或 `/MIR` 镜像，镜像需勾选确认）、`/MT` 线程、`/R` 重试、`/W` 等待、`/XJ`、`/V`、`/FP /BYTES /TS`、`/DCOPY:DAT`、预演 `/L`、小文件打包通道。
 - **预检**：源/目标嵌套检查、多源目标冲突、磁盘可用空间、目标已存在提示、命令行长度上限。
@@ -115,7 +115,7 @@ A desktop client (.NET 8 + WPF) built on top of the `robocopy` command that ship
 
 ## Features
 
-- **Source tree**: recursive scan with tri-state checkboxes that cascade between parents and children (unchecking a parent unchecks its subfolders); every first-level folder shows the recursive file count and size (subfolders included).
+- **Source tree**: recursive scan with tri-state checkboxes that cascade between parents and children (unchecking a parent unchecks its subfolders); every folder — not just the first level — shows the recursive file count and size of its whole subtree (subfolders included).
 - **File panel**: clicking a folder lists its direct files (the first 200 by default, plus the total count and size; "Show more / Show all" and name filtering are available). All files are selected by default and can be unchecked individually; unchecked files and folders are turned into `/XF` and `/XD` respectively (absolute paths).
 - **Options**: destination layout (`dest\source-name\...` or flattened `dest\...`), copy mode (`/E` copy or `/MIR` mirror — mirror requires an explicit confirmation), `/MT` threads, `/R` retries, `/W` wait, `/XJ`, `/V`, `/FP /BYTES /TS`, `/DCOPY:DAT`, dry run `/L`, and the small-file packing channel.
 - **Preflight**: source/destination nesting checks, multi-source destination conflicts, free disk space, existing destination content and command-line length limits.

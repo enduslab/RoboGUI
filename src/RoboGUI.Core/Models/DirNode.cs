@@ -106,17 +106,15 @@ public sealed class DirNode : ObservableObject
                 return Error;
             }
 
-            if (Parent is null)
+            // 每一级都递归统计自身与所有子目录中选中的文件（不只是根目录）
+            var (files, bytes, excluded) = ComputeSelectedRecursive();
+            var text = $"{files:N0} 个文件 · {SizeFormatter.Format(bytes)}";
+            if (Children.Count > 0)
             {
-                // 一级目录（源根）：递归统计自身与所有子目录中选中的文件
-                var (files, bytes, excluded) = ComputeSelectedRecursive();
-                var recursiveText = $"{files:N0} 个文件 · {SizeFormatter.Format(bytes)}（含子目录）";
-                return excluded > 0 ? $"{recursiveText} · 已排除 {excluded}" : recursiveText;
+                text += "（含子目录）";
             }
 
-            var selected = Math.Max(0, DirectFileCount - _excludedFiles.Count);
-            var text = $"{SizeFormatter.FormatCount(selected)} 个文件 · {SizeFormatter.Format(DirectBytes)}";
-            return _excludedFiles.Count > 0 ? $"{text}（已排除 {_excludedFiles.Count}）" : text;
+            return excluded > 0 ? $"{text} · 已排除 {excluded}" : text;
         }
     }
 

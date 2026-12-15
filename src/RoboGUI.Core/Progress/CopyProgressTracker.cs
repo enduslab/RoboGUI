@@ -111,7 +111,7 @@ public sealed class CopyProgressTracker
             _unitWriteBytes = 0;
             _currentFile = null;
             _samples.Clear();
-            _samples.Enqueue((now, _copiedBytes));
+            _samples.Enqueue((now, TransferBytesLocked));
         }
     }
 
@@ -179,7 +179,7 @@ public sealed class CopyProgressTracker
             var done = Math.Min(_totalBytes, _copiedBytes + _skippedBytes + inFlight);
 
             PruneSamplesLocked(now);
-            var rate = ComputeRateLocked(now, _copiedBytes + inFlight);
+            var rate = ComputeRateLocked(now, TransferBytesLocked);
 
             var elapsed = now - _jobStart;
             if (elapsed < TimeSpan.Zero)
@@ -229,8 +229,14 @@ public sealed class CopyProgressTracker
 
     private void AddSampleLocked(DateTime now)
     {
-        _samples.Enqueue((now, _copiedBytes + Math.Max(0, _unitWriteBytes)));
+        _samples.Enqueue((now, TransferBytesLocked));
     }
+
+    /// <summary>
+    /// 速度计算用的"已传输字节"：已解析的复制字节 + 进程已写入但尚未解析成文件行的字节。
+    /// 采样与速度计算必须用同一个口径（且单调不降），否则窗口基线会大于当前值，速度被算成 0。
+    /// </summary>
+    private long TransferBytesLocked => _copiedBytes + Math.Max(0, _unitWriteBytes - _unitCopiedBytes);
 
     private void PruneSamplesLocked(DateTime now)
     {
@@ -254,7 +260,15 @@ public sealed class CopyProgressTracker
             return _smoothedRate;
         }
 
-        var raw = Math.Max(0, transferBytes - baseline.Bytes) / seconds;
+        var delta = transferBytes - baseline.Bytes;
+        if (delta <= 0)
+        {
+            // 窗口内没有新数据（目标枚举、单元切换、短暂停顿）：保持上一次的速度，
+            // 不让它衰减成 0——否则界面上的当前速度与剩余时间会一直显示"—"。
+            return _smoothedRate;
+        }
+
+        var raw = delta / seconds;
         _smoothedRate = _smoothedRate <= 0 ? raw : (_smoothedRate * 0.6) + (raw * 0.4);
         return _smoothedRate;
     }

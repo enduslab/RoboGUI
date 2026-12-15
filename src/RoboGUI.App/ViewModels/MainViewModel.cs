@@ -199,6 +199,10 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _progressCountsText = string.Empty;
 
+    /// <summary>当前速度（字节/秒），供进度区的沙粒流动画使用（速度为 0 时颗粒静止）。</summary>
+    [ObservableProperty]
+    private double _speedBytesPerSecond;
+
     /// <summary>进度标题右侧的"作业单元 n / N"胶囊文案；为空时隐藏。</summary>
     [ObservableProperty]
     private string _progressUnitText = string.Empty;
@@ -730,6 +734,7 @@ public sealed partial class MainViewModel : ObservableObject
             CurrentFileText = string.Empty;
             ProgressUnitText = string.Empty;
             SpeedText = Loc.Get("Progress.SpeedNone");
+            SpeedBytesPerSecond = 0;
             ProgressCountsText = Loc.Format("Progress.Counts", result.CopiedFiles, result.SkippedFiles, result.FailedFiles);
 
             if (result.Cancelled && _pauseRequested)
@@ -1072,6 +1077,7 @@ public sealed partial class MainViewModel : ObservableObject
         ProgressUnitText = string.Empty;
         ProgressBytesText = Loc.Format("Progress.InitialBytes", SizeFormatter.Format(plan.Bytes), plan.FileCount);
         SpeedText = Loc.Get("Progress.SpeedNone");
+        SpeedBytesPerSecond = 0;
         EtaText = Loc.Get("Progress.EtaNone");
         CurrentFileText = string.Empty;
         ProgressCountsText = string.Empty;
@@ -1099,6 +1105,7 @@ public sealed partial class MainViewModel : ObservableObject
         SpeedText = snapshot.BytesPerSecond > 1
             ? Loc.Format("Progress.SpeedValue", SizeFormatter.Format((long)snapshot.BytesPerSecond))
             : Loc.Get("Progress.SpeedNone");
+        SpeedBytesPerSecond = snapshot.BytesPerSecond > 0 ? snapshot.BytesPerSecond : 0;
         EtaText = snapshot.Remaining is { } remaining
             ? Loc.Format("Progress.EtaValue", FormatDuration(remaining))
             : snapshot.Percent >= 100 ? Loc.Get("Progress.EtaZero") : Loc.Get("Progress.EtaNone");

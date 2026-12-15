@@ -115,7 +115,7 @@ public sealed class DirNodeSelectionTests
     }
 
     [Fact]
-    public void RootInfo_IncludesAllSubdirectoriesRecursively()
+    public void InfoText_IsRecursiveForEveryNode()
     {
         var root = new DirNode(@"C:\root", "root");
         var a = new DirNode(@"C:\root\a", "a", root);
@@ -130,11 +130,22 @@ public sealed class DirNodeSelectionTests
         Assert.Contains("600 B", root.InfoText);
         Assert.Contains("含子目录", root.InfoText);
 
+        // 非根节点同样递归：a = 自身 2 个 + deep 3 个
+        Assert.Contains("5 个文件", a.InfoText);
+        Assert.Contains("500 B", a.InfoText);
+        Assert.Contains("含子目录", a.InfoText);
+
+        // 叶子节点没有子目录，不带"含子目录"
+        Assert.Contains("3 个文件", deep.InfoText);
+        Assert.DoesNotContain("含子目录", deep.InfoText);
+
         deep.SetSelection(SelectionState.Unchecked);
 
         Assert.Contains("3 个文件", root.InfoText);
         Assert.Contains("300 B", root.InfoText);
         Assert.Contains("2 个文件", a.InfoText);
-        Assert.DoesNotContain("含子目录", a.InfoText);
+        Assert.Contains("200 B", a.InfoText);
+        Assert.Contains("含子目录", a.InfoText);
+        Assert.Contains("0 个文件", deep.InfoText);
     }
 }
