@@ -1,0 +1,515 @@
+<Window x:Class="RoboGUI.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:conv="clr-namespace:RoboGUI.App.Converters"
+        Title="RoboGUI"
+        Icon="pack://application:,,,/Assets/RoboGUI.ico"
+        Height="880" Width="1400" MinHeight="640" MinWidth="1160"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource WindowBg}"
+        Foreground="{DynamicResource TextPrimary}"
+        FontFamily="Microsoft YaHei UI, Segoe UI"
+        FontSize="13"
+        UseLayoutRounding="True">
+
+    <Window.Resources>
+        <conv:DepthToThicknessConverter x:Key="DepthMargin" />
+        <conv:CountToVisibilityConverter x:Key="CountToVis" />
+    </Window.Resources>
+
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="196" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 应用栏 -->
+        <Grid Grid.Row="0" Margin="2,0,2,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Orientation="Horizontal">
+                <Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource Accent}" VerticalAlignment="Center">
+                    <TextBlock Text="R" Foreground="White" FontSize="15" FontWeight="Bold"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="RoboGUI" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" />
+                    <TextBlock Text="{DynamicResource Str.App.Subtitle}" FontSize="11" Foreground="{DynamicResource TextMuted}" />
+                </StackPanel>
+            </StackPanel>
+
+            <Border Grid.Column="1" Style="{StaticResource StatusPill}" HorizontalAlignment="Center" MaxWidth="660">
+                <StackPanel Orientation="Horizontal">
+                    <Border Style="{StaticResource StatusDot}" Margin="0,0,8,0" />
+                    <TextBlock Text="{Binding Status}" FontSize="12" Foreground="{DynamicResource TextPrimary}"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Border>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <ComboBox Style="{StaticResource FormComboBox}" Width="98" Margin="0"
+                          ItemsSource="{Binding LanguageOptions}" SelectedIndex="{Binding LanguageIndex, Mode=TwoWay}" />
+                <CheckBox Style="{StaticResource SwitchCheckBox}" Margin="14,0,0,0"
+                          Content="{DynamicResource Str.Header.DarkMode}" IsChecked="{Binding IsDarkMode, Mode=TwoWay}" />
+            </StackPanel>
+        </Grid>
+
+        <!-- 路径 + 计划摘要 -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,0,0,10">
+            <StackPanel>
+                <Grid Margin="12,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0" Text="{DynamicResource Str.Path.Source}" Style="{StaticResource Caption}" Margin="0,0,8,0" />
+                    <TextBox Grid.Column="1" Style="{StaticResource FormTextBox}"
+                             Text="{Binding SourcePath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="{DynamicResource Str.Path.Tip}" />
+                    <Button Grid.Column="2" Content="{DynamicResource Str.Path.Browse}" Style="{StaticResource ToolButton}"
+                            Command="{Binding BrowseSourceCommand}" Margin="8,0,0,0" />
+
+                    <Border Grid.Column="3" Width="24" Height="24" CornerRadius="12" Margin="12,0"
+                            Background="{DynamicResource AccentSoft}" VerticalAlignment="Center">
+                        <TextBlock Text="→" FontSize="13" Foreground="{DynamicResource Accent}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+
+                    <TextBlock Grid.Column="4" Text="{DynamicResource Str.Path.Dest}" Style="{StaticResource Caption}" Margin="0,0,8,0" />
+                    <TextBox Grid.Column="5" Style="{StaticResource FormTextBox}"
+                             Text="{Binding DestPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="{DynamicResource Str.Path.Tip}" />
+                    <Button Grid.Column="6" Content="{DynamicResource Str.Path.Browse}" Style="{StaticResource ToolButton}"
+                            Command="{Binding BrowseDestCommand}" Margin="8,0,0,0" />
+                </Grid>
+
+                <Border Background="{DynamicResource PanelBg}" BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0"
+                        Padding="12,7" CornerRadius="0,0,8,8">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Background="{DynamicResource AccentSoft}" CornerRadius="4" Padding="6,1" VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource Str.Path.PlanTag}" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Accent}" />
+                        </Border>
+                        <TextBlock Text="{Binding PlanSummary}" FontSize="12" Foreground="{DynamicResource TextPrimary}"
+                                   Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- 三栏主体 -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.05*" MinWidth="300" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="1.15*" MinWidth="320" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="0.8*" MinWidth="270" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 目录树 -->
+            <Border Grid.Column="0" Style="{StaticResource Card}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1" Padding="12,8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Str.Tree.Title}" Style="{StaticResource PaneTitle}" />
+                            <TextBlock Grid.Column="1" Text="{DynamicResource Str.Tree.Subtitle}" Style="{StaticResource PaneSub}" Margin="8,0,0,0" />
+                            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                <Button Content="{DynamicResource Str.Common.SelectAll}" Style="{StaticResource GhostButton}" Command="{Binding SelectAllCommand}" />
+                                <Button Content="{DynamicResource Str.Common.UnselectAll}" Style="{StaticResource GhostButton}" Command="{Binding UnselectAllCommand}" />
+                                <Button Content="{DynamicResource Str.Tree.Reload}" Style="{StaticResource ToolButton}" Command="{Binding ReloadCommand}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Border DockPanel.Dock="Bottom" Background="{DynamicResource PanelBg}" BorderBrush="{DynamicResource CardBorder}"
+                            BorderThickness="0,1,0,0" Padding="12,7">
+                        <TextBlock Text="{Binding SelectionSummary}" FontSize="12" Foreground="{DynamicResource TextPrimary}"
+                                   TextTrimming="CharacterEllipsis" />
+                    </Border>
+
+                    <ListView ItemsSource="{Binding VisibleRows}"
+                              SelectedItem="{Binding CurrentDir, Mode=TwoWay}"
+                              ItemContainerStyle="{StaticResource RowItem}"
+                              BorderThickness="0"
+                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                              VirtualizingStackPanel.IsVirtualizing="True"
+                              VirtualizingStackPanel.VirtualizationMode="Recycling">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="{Binding Depth, Converter={StaticResource DepthMargin}}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="18" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Button Grid.Column="0"
+                                            Style="{StaticResource TreeToggle}"
+                                            Command="{Binding DataContext.ToggleExpandCommand, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                            CommandParameter="{Binding}"
+                                            Visibility="{Binding HasChildren, Converter={StaticResource BoolToVis}}" />
+
+                                    <CheckBox Grid.Column="1" IsChecked="{Binding IsChecked, Mode=TwoWay}" VerticalAlignment="Center" Margin="2,0,6,0" />
+
+                                    <TextBlock Grid.Column="2" Text="{Binding Name}" VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" ToolTip="{Binding FullPath}" />
+
+                                    <TextBlock Grid.Column="3" Text="{Binding InfoText}" VerticalAlignment="Center"
+                                               Margin="8,0,12,0" FontSize="11" Foreground="{DynamicResource TextMuted}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </DockPanel>
+            </Border>
+
+            <!-- 文件列表 -->
+            <Border Grid.Column="2" Style="{StaticResource Card}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1" Padding="12,8">
+                        <StackPanel>
+                            <TextBlock Text="{Binding FilePanelTitle}" Style="{StaticResource PaneTitle}" />
+                            <TextBlock Text="{Binding FilePanelInfo}" Style="{StaticResource PaneSub}" Margin="0,3,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Grid DockPanel.Dock="Top" Margin="12,8,12,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" Style="{StaticResource FormTextBox}"
+                                 Text="{Binding FileFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="{DynamicResource Str.Files.FilterTip}" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <Button Content="{DynamicResource Str.Common.SelectAll}" Style="{StaticResource ToolButton}" Command="{Binding SelectAllFilesCommand}" />
+                            <Button Content="{DynamicResource Str.Common.UnselectAll}" Style="{StaticResource ToolButton}" Command="{Binding UnselectAllFilesCommand}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border DockPanel.Dock="Bottom" Background="{DynamicResource PanelBg}" BorderBrush="{DynamicResource CardBorder}"
+                            BorderThickness="0,1,0,0" Padding="12,7">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{DynamicResource Str.Files.Hint}" Style="{StaticResource PaneSub}" />
+                            <Button Content="{DynamicResource Str.Files.ShowMore}" Style="{StaticResource GhostButton}" Command="{Binding ShowMoreFilesCommand}" Margin="10,0,0,0" />
+                            <Button Content="{DynamicResource Str.Files.ShowAll}" Style="{StaticResource GhostButton}" Command="{Binding ShowAllFilesCommand}" />
+                        </StackPanel>
+                    </Border>
+
+                    <ListView ItemsSource="{Binding VisibleFiles}"
+                              ItemContainerStyle="{StaticResource RowItem}"
+                              BorderThickness="0"
+                              VirtualizingStackPanel.IsVirtualizing="True"
+                              VirtualizingStackPanel.VirtualizationMode="Recycling">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Width="40">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" HorizontalAlignment="Center" />
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Header="{DynamicResource Str.Col.FileName}" Width="230" DisplayMemberBinding="{Binding Name}" />
+                                <GridViewColumn Header="{DynamicResource Str.Col.Size}" Width="80" DisplayMemberBinding="{Binding SizeText}" />
+                                <GridViewColumn Header="{DynamicResource Str.Col.Modified}" Width="120" DisplayMemberBinding="{Binding ModifiedText}" />
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </DockPanel>
+            </Border>
+
+            <!-- 选项 -->
+            <Border Grid.Column="4" Style="{StaticResource Card}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1" Padding="12,8">
+                        <TextBlock Text="{DynamicResource Str.Options.Title}" Style="{StaticResource PaneTitle}" />
+                    </Border>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12,0,12,10">
+                        <StackPanel>
+                            <StackPanel Margin="0,10,0,0">
+                                <TextBlock Text="{DynamicResource Str.Opt.Group.Structure}" Style="{StaticResource SectionTitle}" />
+
+                                <TextBlock Text="{DynamicResource Str.Opt.Layout}" Style="{StaticResource Hint}" Margin="0,0,0,2" />
+                                <ComboBox Style="{StaticResource FormComboBox}" SelectedIndex="{Binding DestinationModeIndex, Mode=TwoWay}">
+                                    <ComboBoxItem Content="{DynamicResource Str.Opt.Layout.Include}" />
+                                    <ComboBoxItem Content="{DynamicResource Str.Opt.Layout.Flatten}" />
+                                </ComboBox>
+
+                                <TextBlock Text="{DynamicResource Str.Opt.CopyMode}" Style="{StaticResource Hint}" Margin="0,2,0,2" />
+                                <ComboBox Style="{StaticResource FormComboBox}" SelectedIndex="{Binding CopyModeIndex, Mode=TwoWay}">
+                                    <ComboBoxItem Content="{DynamicResource Str.Opt.CopyMode.Copy}" />
+                                    <ComboBoxItem Content="{DynamicResource Str.Opt.CopyMode.Mirror}" />
+                                </ComboBox>
+
+                                <Border Background="{DynamicResource WarnBg}" BorderBrush="{DynamicResource AmberText}" BorderThickness="3,0,0,0"
+                                        CornerRadius="6" Padding="9,8" Margin="0,0,0,8"
+                                        Visibility="{Binding IsMirrorBannerVisible, Converter={StaticResource BoolToVis}}">
+                                    <StackPanel>
+                                        <TextBlock Text="{DynamicResource Str.Opt.MirrorWarn}"
+                                                   Foreground="{DynamicResource WarnText}" FontSize="11" TextWrapping="Wrap" />
+                                        <CheckBox Content="{DynamicResource Str.Opt.MirrorConfirm}"
+                                                  IsChecked="{Binding IsMirrorConfirmed, Mode=TwoWay}"
+                                                  Foreground="{DynamicResource WarnText}"
+                                                  FontSize="11" Margin="0,6,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+
+                            <Border BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0" Margin="0,4,0,0" Padding="0,10,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource Str.Opt.Perf}" Style="{StaticResource SectionTitle}" />
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="{DynamicResource Str.Opt.Threads}" Style="{StaticResource Hint}" />
+                                            <ComboBox Style="{StaticResource FormComboBox}" ItemsSource="{Binding ThreadChoices}" SelectedItem="{Binding Options.Threads, Mode=TwoWay}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="{DynamicResource Str.Opt.Retries}" Style="{StaticResource Hint}" />
+                                            <ComboBox Style="{StaticResource FormComboBox}" ItemsSource="{Binding RetryChoices}" SelectedItem="{Binding Options.Retries, Mode=TwoWay}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Text="{DynamicResource Str.Opt.Wait}" Style="{StaticResource Hint}" />
+                                            <ComboBox Style="{StaticResource FormComboBox}" ItemsSource="{Binding WaitChoices}" SelectedItem="{Binding Options.WaitSeconds, Mode=TwoWay}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0" Margin="0,4,0,0" Padding="0,10,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource Str.Opt.Group.Output}" Style="{StaticResource SectionTitle}" />
+                                    <CheckBox Content="{DynamicResource Str.Opt.SkipJunctions}" IsChecked="{Binding Options.SkipJunctions, Mode=TwoWay}" FontSize="12" Margin="0,0,0,4" />
+                                    <CheckBox Content="{DynamicResource Str.Opt.OutputDetail}" IsChecked="{Binding Options.OutputDetail, Mode=TwoWay}" FontSize="12" Margin="0,0,0,4" />
+                                    <CheckBox Content="{DynamicResource Str.Opt.Verbose}" IsChecked="{Binding Options.Verbose, Mode=TwoWay}" FontSize="12" Margin="0,0,0,4" />
+                                    <CheckBox Content="{DynamicResource Str.Opt.DirTimestamps}" IsChecked="{Binding Options.PreserveDirectoryTimestamps, Mode=TwoWay}" FontSize="12" Margin="0,0,0,4" />
+                                    <CheckBox Content="{DynamicResource Str.Opt.DryRun}" IsChecked="{Binding Options.DryRun, Mode=TwoWay}" FontSize="12" Margin="0,0,0,4" />
+                                    <CheckBox Content="{DynamicResource Str.Opt.Packing}" IsChecked="{Binding Options.UsePacking, Mode=TwoWay}" FontSize="12" Margin="0,0,0,2"
+                                              ToolTip="{DynamicResource Str.Opt.PackingTip}" />
+                                    <TextBlock Text="{DynamicResource Str.Opt.PackingHint}" Style="{StaticResource Hint}" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <!-- 进度 -->
+        <Border Grid.Row="3" Style="{StaticResource Card}" Padding="14,12" Margin="0,10,0,0"
+                Visibility="{Binding ShowProgress, Converter={StaticResource BoolToVis}}">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding ProgressTitle}" Style="{StaticResource PaneTitle}" MaxWidth="620" />
+                        <Border Style="{StaticResource Chip}" Margin="10,0,0,0"
+                                Visibility="{Binding HasProgressUnit, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{Binding ProgressUnitText}" FontSize="11" Foreground="{DynamicResource TextMuted}" />
+                        </Border>
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding ProgressPercentText}" FontSize="26" FontWeight="Bold"
+                               Foreground="{DynamicResource Accent}" VerticalAlignment="Center" />
+                </Grid>
+
+                <ProgressBar Style="{StaticResource RoundedProgressBar}" Margin="0,10" Minimum="0" Maximum="100"
+                             Value="{Binding ProgressPercent, Mode=OneWay}" />
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.3*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="{DynamicResource Str.Progress.Metric.Transferred}" Style="{StaticResource MetricKey}" />
+                        <TextBlock Text="{Binding ProgressBytesText}" Style="{StaticResource MetricValue}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="{DynamicResource Str.Progress.Metric.Speed}" Style="{StaticResource MetricKey}" />
+                        <TextBlock Text="{Binding SpeedText}" Style="{StaticResource MetricValue}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="{DynamicResource Str.Progress.Metric.Eta}" Style="{StaticResource MetricKey}" />
+                        <TextBlock Text="{Binding EtaText}" Style="{StaticResource MetricValue}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="3" Text="{Binding ProgressCountsText}" FontSize="12" Foreground="{DynamicResource TextMuted}"
+                               VerticalAlignment="Bottom" />
+                </Grid>
+
+                <Border BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0" Margin="0,10,0,0" Padding="0,8,0,0">
+                    <TextBlock Text="{Binding CurrentFileText}" FontSize="11" Foreground="{DynamicResource TextMuted}"
+                               FontFamily="Consolas, Cascadia Mono" TextTrimming="CharacterEllipsis" />
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- 已暂停的任务 -->
+        <Border Grid.Row="4" Style="{StaticResource Card}" Margin="0,10,0,0"
+                Visibility="{Binding HasPausedJobs, Converter={StaticResource BoolToVis}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Background="{DynamicResource AmberText}" CornerRadius="8,0,0,8" />
+                <StackPanel Grid.Column="1" Margin="12,9">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                        <TextBlock Text="{DynamicResource Str.Paused.Title}" Style="{StaticResource PaneTitle}" />
+                        <TextBlock Text="{DynamicResource Str.Paused.Saved}" Style="{StaticResource PaneSub}" Margin="8,0,0,0" />
+                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding PausedJobs}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding TitleText}" FontSize="12" Foreground="{DynamicResource TextPrimary}"
+                                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding TitleText}" />
+                                        <TextBlock Text="{Binding DetailText}" FontSize="11" Foreground="{DynamicResource TextMuted}"
+                                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding DetailText}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Content="{DynamicResource Str.Paused.Resume}" Style="{StaticResource PrimaryButton}" Padding="14,5" Margin="8,0,0,0"
+                                                Command="{Binding DataContext.ResumePausedCommand, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                                CommandParameter="{Binding}" />
+                                        <Button Content="{DynamicResource Str.Paused.Discard}" Style="{StaticResource GhostButton}"
+                                                Command="{Binding DataContext.DiscardPausedCommand, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                                CommandParameter="{Binding}" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 命令 / 检查 / 日志 / 历史 -->
+        <TabControl Grid.Row="5" Margin="0,10,0,0">
+            <TabItem Header="{DynamicResource Str.Tab.Command}">
+                <TextBox Text="{Binding CommandText, Mode=OneWay}" IsReadOnly="True" BorderThickness="0"
+                         Foreground="{DynamicResource TextPrimary}" Background="{DynamicResource CodeBg}"
+                         FontFamily="Consolas, Cascadia Mono" FontSize="12" TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto" Padding="10" />
+            </TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{DynamicResource Str.Tab.Issues}" VerticalAlignment="Center" />
+                        <Border Background="{DynamicResource WarnBg}" CornerRadius="8" Padding="5,0" MinWidth="18" Margin="6,0,0,0"
+                                VerticalAlignment="Center"
+                                Visibility="{Binding Issues.Count, Converter={StaticResource CountToVis}}">
+                            <TextBlock Text="{Binding Issues.Count}" FontSize="10" FontWeight="Bold"
+                                       Foreground="{DynamicResource WarnText}" HorizontalAlignment="Center" />
+                        </Border>
+                    </StackPanel>
+                </TabItem.Header>
+                <ListView ItemsSource="{Binding Issues}" BorderThickness="0" ItemContainerStyle="{StaticResource RowItem}">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Margin="8,2">
+                                <TextBlock Text="{Binding SeverityText}" Width="56" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AmberText}" />
+                                <TextBlock Text="{Binding Message}" FontSize="12" Foreground="{DynamicResource TextPrimary}" />
+                                <TextBlock Text="{Binding Detail}" FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="10,0,0,0" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </TabItem>
+            <TabItem Header="{DynamicResource Str.Tab.Log}">
+                <TextBox Text="{Binding LogText, Mode=OneWay}" IsReadOnly="True" BorderThickness="0"
+                         Foreground="{DynamicResource TextPrimary}" Background="{DynamicResource CodeBg}"
+                         FontFamily="Consolas, Cascadia Mono" FontSize="12"
+                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                         Padding="10" />
+            </TabItem>
+            <TabItem Header="{DynamicResource Str.Tab.History}">
+                <Grid Margin="8,6">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <ListView Grid.Row="0" ItemsSource="{Binding RecentRuns}"
+                              SelectedItem="{Binding SelectedArchive, Mode=TwoWay}"
+                              ItemContainerStyle="{StaticResource RowItem}"
+                              BorderThickness="0">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="{DynamicResource Str.Col.Started}" Width="150" DisplayMemberBinding="{Binding StartedText}" />
+                                <GridViewColumn Header="{DynamicResource Str.Col.Result}" Width="90" DisplayMemberBinding="{Binding ResultText}" />
+                                <GridViewColumn Header="{DynamicResource Str.Col.Summary}" Width="200" DisplayMemberBinding="{Binding CountsText}" />
+                                <GridViewColumn Header="{DynamicResource Str.Col.Elapsed}" Width="70" DisplayMemberBinding="{Binding ElapsedText}" />
+                                <GridViewColumn Header="{DynamicResource Str.Col.Source}" Width="460" DisplayMemberBinding="{Binding Source}" />
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
+                        <Button Content="{DynamicResource Str.History.Refresh}" Style="{StaticResource GhostButton}" Command="{Binding RefreshArchivesCommand}" />
+                        <Button Content="{DynamicResource Str.History.Open}" Style="{StaticResource ToolButton}" Command="{Binding OpenSelectedArchiveCommand}" />
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <!-- 底部操作 -->
+        <Grid Grid.Row="6" Margin="0,10,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                <Button Content="{DynamicResource Str.Actions.LastReport}" Style="{StaticResource ActionButton}" Click="OnShowReportClick"
+                        IsEnabled="{Binding HasLastReport}" ToolTip="{DynamicResource Str.Actions.LastReportTip}" />
+                <Button Content="{DynamicResource Str.Actions.CopyCommand}" Style="{StaticResource ActionButton}" Margin="8,0,0,0"
+                        Command="{Binding CopyCommandLineCommand}" />
+                <TextBlock Text="{Binding LastRunText}" Style="{StaticResource PaneSub}" Margin="12,0,0,0"
+                           Visibility="{Binding HasLastRun, Converter={StaticResource BoolToVis}}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button Content="{DynamicResource Str.Actions.Preview}" Style="{StaticResource ActionButton}" Command="{Binding PreviewCommand}"
+                        IsEnabled="{Binding IsNotBusy}" ToolTip="{DynamicResource Str.Actions.PreviewTip}" />
+                <Button Content="{DynamicResource Str.Actions.Start}" Style="{StaticResource PrimaryButton}" MinHeight="32" Margin="8,0,0,0"
+                        Command="{Binding StartCommand}" IsEnabled="{Binding IsNotBusy}" />
+                <Border Width="1" Height="20" Background="{DynamicResource CardBorder}" Margin="12,0" />
+                <Button Content="{DynamicResource Str.Actions.Pause}" Style="{StaticResource ActionButton}" Command="{Binding PauseCommand}"
+                        IsEnabled="{Binding IsBusy}" ToolTip="{DynamicResource Str.Actions.PauseTip}" />
+                <Button Content="{DynamicResource Str.Actions.Cancel}" Style="{StaticResource DangerButton}" Margin="8,0,0,0"
+                        Command="{Binding CancelCommand}" IsEnabled="{Binding IsBusy}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

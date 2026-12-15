@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>RoboGUI 界面设计图</title>
+<style>
+  :root {
+    --WindowBg: #F2F4F7; --CardBg: #FFFFFF; --CardBorder: #E3E6EB; --PanelBg: #FAFBFC;
+    --TextPrimary: #1B2430; --TextMuted: #6B7280; --Accent: #2F6FED; --AccentHover: #1F5BD0;
+    --ButtonBg: #F4F5F7; --ButtonBorder: #D5DAE1; --ButtonHover: #E7EAF0;
+    --InputBg: #FFFFFF; --InputBorder: #D5DAE1; --ProgressTrack: #E6EAF1; --CodeBg: #FBFCFD;
+    --WarnBg: #FEF3C7; --WarnText: #92400E; --DangerText: #B42318; --AmberText: #B45309;
+    --SuccessText: #15803D; --NeutralText: #4B5563; --SelectionBg: #DCE8FF; --SelectionText: #1B2430;
+    --HeaderBg: #EEF1F6;
+    /* 建议新增的 5 个语义键 */
+    --AccentSoft: #EAF1FF; --SuccessBg: #E8F6EC; --DangerBg: #FDECEA; --Divider: #EDF0F4; --Shadow: rgba(16,24,40,.08);
+  }
+  .dark {
+    --WindowBg: #12161C; --CardBg: #1B212A; --CardBorder: #2B333F; --PanelBg: #181E26;
+    --TextPrimary: #E6EAF1; --TextMuted: #95A1B1; --Accent: #5B9BFF; --AccentHover: #4A87EA;
+    --ButtonBg: #242C36; --ButtonBorder: #3A4450; --ButtonHover: #2F3945;
+    --InputBg: #141A21; --InputBorder: #3A4450; --ProgressTrack: #2A323D; --CodeBg: #141A21;
+    --WarnBg: #3B2F17; --WarnText: #F2C46B; --DangerText: #FF7B72; --AmberText: #F0B35E;
+    --SuccessText: #56D364; --NeutralText: #A7B1BE; --SelectionBg: #2B3E5C; --SelectionText: #FFFFFF;
+    --HeaderBg: #222A35;
+    --AccentSoft: #1E2A3D; --SuccessBg: #16301F; --DangerBg: #3A1D1B; --Divider: #252C36; --Shadow: rgba(0,0,0,.35);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px 32px 64px; background: #DDE1E7; color: #1B2430;
+         font-family: "Microsoft YaHei UI", "Segoe UI", sans-serif; font-size: 13px; }
+  .page-head { max-width: 1360px; margin: 0 auto 20px; }
+  .page-head h1 { margin: 0 0 6px; font-size: 22px; }
+  .page-head p { margin: 0; color: #4B5563; font-size: 13px; line-height: 1.6; }
+  h2.sec { max-width: 1360px; margin: 34px auto 12px; font-size: 16px; }
+  h2.sec small { font-weight: 400; color: #4B5563; font-size: 12px; margin-left: 8px; }
+
+  .win { width: 1360px; margin: 0 auto; background: var(--WindowBg); color: var(--TextPrimary);
+         border: 1px solid #B8BEC8; border-radius: 10px; box-shadow: 0 12px 34px rgba(16,24,40,.18); overflow: hidden; }
+  .dark .win { border-color: #000; }
+  .titlebar { height: 32px; display: flex; align-items: center; padding: 0 12px; gap: 8px;
+              background: var(--CardBg); border-bottom: 1px solid var(--CardBorder); font-size: 12px; color: var(--TextMuted); }
+  .titlebar .tb-title { flex: 1; }
+  .titlebar .tb-btn { width: 34px; text-align: center; color: var(--TextMuted); }
+  .win-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+
+  /* 应用栏 */
+  .appbar { display: flex; align-items: center; gap: 12px; padding: 2px 2px 4px; }
+  .logo { width: 30px; height: 30px; border-radius: 8px; background: var(--Accent); color: #fff;
+          display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; }
+  .brand { display: flex; flex-direction: column; }
+  .brand b { font-size: 16px; line-height: 1.2; }
+  .brand span { font-size: 11px; color: var(--TextMuted); }
+  .status-pill { margin-left: auto; display: flex; align-items: center; gap: 8px; max-width: 620px;
+                 padding: 5px 12px; border-radius: 999px; background: var(--AccentSoft); color: var(--TextPrimary);
+                 font-size: 12px; border: 1px solid transparent; }
+  .status-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--Accent); flex: none; }
+  .status-pill.ok { background: var(--SuccessBg); } .status-pill.ok .dot { background: var(--SuccessText); }
+  .status-pill.warn { background: var(--WarnBg); color: var(--WarnText); } .status-pill.warn .dot { background: var(--AmberText); }
+  .status-pill.err { background: var(--DangerBg); } .status-pill.err .dot { background: var(--DangerText); }
+  .appbar-right { display: flex; align-items: center; gap: 10px; }
+  .switch { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--TextMuted); }
+  .switch i { width: 32px; height: 18px; border-radius: 999px; background: var(--Accent); position: relative; display: inline-block; }
+  .switch i::after { content: ""; position: absolute; right: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+
+  /* 通用控件 */
+  .card { background: var(--CardBg); border: 1px solid var(--CardBorder); border-radius: 8px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; height: 26px; padding: 0 10px;
+         border: 1px solid var(--ButtonBorder); background: var(--ButtonBg); color: var(--TextPrimary);
+         border-radius: 6px; font-size: 12px; white-space: nowrap; }
+  .btn.ghost { background: transparent; border-color: transparent; color: var(--TextMuted); }
+  .btn.primary { background: var(--Accent); border-color: var(--Accent); color: #fff; font-weight: 600; height: 32px; padding: 0 20px; font-size: 13px; }
+  .btn.danger { background: transparent; border-color: var(--DangerText); color: var(--DangerText); }
+  .btn.tall { height: 32px; padding: 0 14px; font-size: 13px; }
+  .input { height: 28px; border: 1px solid var(--InputBorder); background: var(--InputBg); color: var(--TextPrimary);
+           border-radius: 5px; padding: 0 8px; display: flex; align-items: center; font-size: 12px; }
+  .combo { height: 28px; border: 1px solid var(--InputBorder); background: var(--InputBg); border-radius: 5px;
+           padding: 0 8px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--TextPrimary); }
+  .combo::after { content: "⌄"; color: var(--TextMuted); }
+  .lbl { font-size: 12px; font-weight: 600; color: var(--TextMuted); }
+  .hint { font-size: 11px; color: var(--TextMuted); }
+  .mono { font-family: Consolas, "Cascadia Mono", monospace; }
+  .chk { width: 14px; height: 14px; border: 1px solid var(--ButtonBorder); border-radius: 3px; background: var(--InputBg);
+         display: inline-flex; align-items: center; justify-content: center; font-size: 10px; color: #fff; flex: none; }
+  .chk.on { background: var(--Accent); border-color: var(--Accent); }
+  .chk.half { background: var(--AccentSoft); border-color: var(--Accent); color: var(--Accent); }
+
+  /* 路径卡 */
+  .paths { padding: 10px 12px 0; }
+  .paths-grid { display: grid; grid-template-columns: 64px 1fr 74px 26px 64px 1fr 74px; align-items: center; gap: 8px; }
+  .arrow { width: 24px; height: 24px; border-radius: 50%; background: var(--AccentSoft); color: var(--Accent);
+           display: flex; align-items: center; justify-content: center; font-size: 13px; }
+  .plan-strip { margin: 10px -12px 0; padding: 7px 12px; border-top: 1px solid var(--Divider); background: var(--PanelBg);
+                border-radius: 0 0 8px 8px; display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .plan-strip .tag { background: var(--AccentSoft); color: var(--Accent); border-radius: 4px; padding: 1px 6px; font-weight: 600; font-size: 11px; }
+
+  /* 三栏 */
+  .cols { display: grid; grid-template-columns: 1.05fr 1.15fr 0.8fr; gap: 10px; min-height: 372px; }
+  .pane { display: flex; flex-direction: column; overflow: hidden; }
+  .pane-head { display: flex; align-items: center; gap: 8px; padding: 9px 12px 7px; border-bottom: 1px solid var(--Divider); }
+  .pane-head .lbl { color: var(--TextPrimary); font-size: 13px; }
+  .pane-head .tools { margin-left: auto; display: flex; gap: 4px; }
+  .pane-foot { margin-top: auto; padding: 7px 12px; background: var(--PanelBg); border-top: 1px solid var(--CardBorder);
+               font-size: 12px; display: flex; align-items: center; gap: 8px; border-radius: 0 0 8px 8px; }
+  .pane-body { padding: 8px 12px; overflow: hidden; flex: 1; }
+
+  .row { display: flex; align-items: center; height: 26px; gap: 6px; border-radius: 4px; padding: 0 6px; font-size: 12px; }
+  .row.sel { background: var(--SelectionBg); color: var(--SelectionText); }
+  .row .caret { width: 14px; text-align: center; color: var(--TextMuted); font-size: 11px; }
+  .row .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .meta { color: var(--TextMuted); font-size: 11px; }
+  .indent1 { padding-left: 22px; } .indent2 { padding-left: 40px; }
+
+  table.grid { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.grid th { background: var(--HeaderBg); border-bottom: 1px solid var(--CardBorder); color: var(--TextMuted);
+                  font-weight: 600; text-align: left; height: 26px; padding: 0 8px; font-size: 11px; }
+  table.grid td { height: 26px; padding: 0 8px; border-bottom: 1px solid var(--Divider); }
+  table.grid tr.sel td { background: var(--SelectionBg); }
+
+  /* 选项 */
+  .opt-group { padding: 10px 0 4px; }
+  .opt-group + .opt-group { border-top: 1px solid var(--Divider); }
+  .opt-title { font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--TextMuted); margin-bottom: 6px; }
+  .field { margin-bottom: 8px; }
+  .field > .hint { margin: 3px 0 3px; }
+  .tri { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .chkrow { display: flex; align-items: center; gap: 7px; font-size: 12px; height: 24px; }
+  .warnbox { background: var(--WarnBg); color: var(--WarnText); border-radius: 6px; padding: 8px 10px; font-size: 11px;
+             line-height: 1.5; margin-bottom: 8px; border-left: 3px solid var(--AmberText); }
+  .warnbox .chkrow { color: var(--WarnText); margin-top: 6px; height: auto; }
+
+  /* 运行区 */
+  .run { padding: 12px 14px; }
+  .run-top { display: flex; align-items: center; gap: 10px; }
+  .run-top .t { font-size: 13px; font-weight: 600; min-width: 0; }
+  .variant .run-top .t { flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .variant .pct { font-size: 20px; }
+  .unit-chip { font-size: 11px; color: var(--TextMuted); background: var(--PanelBg); border: 1px solid var(--CardBorder);
+               border-radius: 999px; padding: 1px 8px; }
+  .pct { margin-left: auto; font-size: 26px; font-weight: 700; color: var(--Accent); line-height: 1; }
+  .bar { height: 8px; border-radius: 999px; background: var(--ProgressTrack); margin: 10px 0; overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 42%; background: var(--Accent); border-radius: 999px; }
+  .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 10px; align-items: end; }
+  .metric .k { font-size: 11px; color: var(--TextMuted); }
+  .metric .v { font-size: 14px; font-weight: 600; }
+  .counts { font-size: 12px; color: var(--TextMuted); text-align: right; }
+  .counts b { color: var(--TextPrimary); }
+  .curfile { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--Divider); font-size: 11px; color: var(--TextMuted);
+             display: flex; gap: 6px; }
+  .curfile .mono { color: var(--TextPrimary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .paused { border-left: 3px solid var(--AmberText); padding: 9px 12px; }
+  .paused-row { display: flex; align-items: center; gap: 10px; padding: 5px 0; }
+  .paused-row + .paused-row { border-top: 1px solid var(--Divider); }
+  .paused-row .info { flex: 1; min-width: 0; }
+  .paused-row .info b { display: block; font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .paused-row .info span { font-size: 11px; color: var(--TextMuted); }
+
+  /* Tabs */
+  .tabs { display: flex; flex-direction: column; }
+  .tab-head { display: flex; align-items: flex-end; gap: 2px; padding: 0 2px; }
+  .tab { padding: 6px 14px; font-size: 12px; color: var(--TextMuted); border: 1px solid transparent; border-bottom: none;
+         border-radius: 6px 6px 0 0; display: flex; align-items: center; gap: 6px; }
+  .tab.on { background: var(--CardBg); border-color: var(--CardBorder); color: var(--TextPrimary); font-weight: 600; margin-bottom: -1px; }
+  .badge { min-width: 18px; height: 16px; border-radius: 999px; background: var(--WarnBg); color: var(--WarnText);
+           font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; padding: 0 5px; }
+  .tab-body { background: var(--CardBg); border: 1px solid var(--CardBorder); border-radius: 0 8px 8px 8px; height: 196px; overflow: hidden; }
+  .code { background: var(--CodeBg); height: 100%; padding: 10px 12px; font-size: 12px; line-height: 1.65; white-space: pre-wrap; }
+
+  /* 底部操作栏 */
+  .actionbar { display: flex; align-items: center; gap: 8px; }
+  .actionbar .sep { width: 1px; height: 20px; background: var(--CardBorder); margin: 0 4px; }
+  .actionbar .right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+  /* 报告窗口 */
+  .rep-head { display: flex; align-items: flex-start; gap: 12px; }
+  .rep-badge { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--SuccessBg); color: var(--SuccessText); }
+  .rep-badge.fail { background: var(--DangerBg); color: var(--DangerText); }
+  .kpi { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .kpi .card { padding: 10px 12px; position: relative; overflow: hidden; }
+  .kpi .card::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 3px; background: var(--NeutralText); }
+  .kpi .card.ok::before { background: var(--SuccessText); } .kpi .card.amber::before { background: var(--AmberText); }
+  .kpi .card.err::before { background: var(--DangerText); } .kpi .card.acc::before { background: var(--Accent); }
+  .kpi .v { font-size: 20px; font-weight: 700; line-height: 1.2; }
+  .kpi .k { font-size: 11px; color: var(--TextMuted); margin-top: 2px; }
+  .toolbar { display: flex; align-items: center; gap: 8px; }
+  .toolbar .right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+  /* 标注 */
+  .anno { display: inline-flex; width: 17px; height: 17px; border-radius: 50%; background: #E5484D; color: #fff;
+          font-size: 10px; font-weight: 700; align-items: center; justify-content: center; flex: none; }
+  .anno-row { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid #D5DAE1; font-size: 12.5px; line-height: 1.6; }
+  .anno-row b { font-weight: 600; }
+  .tagx { display: inline-block; border-radius: 4px; padding: 0 6px; font-size: 11px; font-weight: 600; margin-left: 6px; }
+  .t-xaml { background: #E3F0FF; color: #1F5BD0; } .t-vm { background: #FEF3C7; color: #92400E; } .t-res { background: #E8F6EC; color: #15803D; }
+  .spec { max-width: 1360px; margin: 0 auto; background: #fff; border: 1px solid #D5DAE1; border-radius: 10px; padding: 18px 22px; }
+  .spec h3 { margin: 18px 0 8px; font-size: 14px; } .spec h3:first-child { margin-top: 0; }
+  .spec table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .spec th, .spec td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #E3E6EB; vertical-align: top; }
+  .spec th { background: #F4F5F7; font-size: 12px; color: #4B5563; }
+  .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .sw { border: 1px solid #D5DAE1; border-radius: 6px; overflow: hidden; font-size: 11px; }
+  .sw i { display: block; height: 30px; } .sw span { display: block; padding: 4px 6px; background: #fff; }
+  .variants { max-width: 1360px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .variant { background: var(--WindowBg); border: 1px solid #B8BEC8; border-radius: 10px; padding: 12px; color: var(--TextPrimary); }
+  .variant h4 { margin: 0 0 8px; font-size: 12px; color: var(--TextMuted); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <h1>RoboGUI 界面设计图（现有架构可落地版）</h1>
+  <p>主窗口 1400×880 · 报告窗口 1080×700 · 沿用 <code>App.xaml</code> 的 25 个语义画刷与 <code>Str.*</code> 文案键，仅重排布局与视觉层级；红色圆点为改动标注，落地清单见页面底部。</p>
+</div>
+
+<h2 class="sec">① 主窗口 · 浅色（运行中 + 已暂停任务）<small>最复杂状态，用于校验信息层级</small></h2>
+<div id="main-src">
+<div class="win">
+  <div class="titlebar"><span>▣</span><span class="tb-title">RoboGUI</span><span class="tb-btn">—</span><span class="tb-btn">▢</span><span class="tb-btn">✕</span></div>
+  <div class="win-body">
+
+    <!-- 应用栏 -->
+    <div class="appbar">
+      <div class="logo">R</div>
+      <div class="brand"><b>RoboGUI</b><span>基于 robocopy 的图形化拷贝客户端</span></div>
+      <div class="status-pill"><span class="anno">1</span><span class="dot"></span><span>正在拷贝 E:\Projects\MyApp（第 2/4 个作业单元）</span></div>
+      <div class="appbar-right">
+        <div class="combo" style="width:98px">中文</div>
+        <div class="switch"><span class="anno">2</span><span>深色模式</span><i></i></div>
+      </div>
+    </div>
+
+    <!-- 路径卡 -->
+    <div class="card paths">
+      <div class="paths-grid">
+        <span class="lbl">源文件夹</span>
+        <div class="input mono">E:\Projects\MyApp</div>
+        <div class="btn">浏览…</div>
+        <div class="arrow">→</div>
+        <span class="lbl">目标文件夹</span>
+        <div class="input mono">\\NAS\Backup\MyApp</div>
+        <div class="btn">浏览…</div>
+      </div>
+      <div class="plan-strip"><span class="anno">3</span><span class="tag">计划</span>
+        <span>将复制 <b>1,284</b> 个文件 · <b>3.2 GB</b> · <b>4</b> 个作业单元</span>
+        <span class="hint" style="margin-left:auto">镜像模式已确认 · 预演未执行</span>
+      </div>
+    </div>
+
+    <!-- 三栏 -->
+    <div class="cols">
+      <!-- 目录树 -->
+      <div class="card pane">
+        <div class="pane-head"><span class="anno">4</span><span class="lbl">源目录</span>
+          <span class="hint">勾选要拷贝的文件夹</span>
+          <div class="tools"><span class="btn ghost">全选</span><span class="btn ghost">全不选</span><span class="btn">重新扫描</span></div>
+        </div>
+        <div class="pane-body" style="padding:6px 8px">
+          <div class="row"><span class="caret">▾</span><span class="chk on">✓</span><span class="name">MyApp</span><span class="meta">1,284 文件 · 3.2 GB</span></div>
+          <div class="row sel indent1"><span class="caret">▾</span><span class="chk on">✓</span><span class="name">src</span><span class="meta">862 文件 · 2.1 GB</span></div>
+          <div class="row indent2"><span class="caret">▸</span><span class="chk on">✓</span><span class="name">RoboGUI.App</span><span class="meta">214 文件 · 1.1 GB</span></div>
+          <div class="row indent2"><span class="caret">▸</span><span class="chk half">–</span><span class="name">RoboGUI.Core</span><span class="meta">648 文件 · 1.0 GB</span></div>
+          <div class="row indent1"><span class="caret">▸</span><span class="chk on">✓</span><span class="name">docs</span><span class="meta">96 文件 · 48 MB</span></div>
+          <div class="row indent1"><span class="caret">▸</span><span class="chk on">✓</span><span class="name">assets</span><span class="meta">116 文件 · 1.1 GB</span></div>
+          <div class="row indent1" style="opacity:.55"><span class="caret">▸</span><span class="chk"></span><span class="name">build（已排除）</span><span class="meta">210 文件 · 1.0 GB</span></div>
+          <div class="row"><span class="caret">▸</span><span class="chk on">✓</span><span class="name">Shared</span><span class="meta">43 文件 · 12 MB</span></div>
+        </div>
+        <div class="pane-foot"><b>已选 1,074 个文件 · 2.2 GB</b><span class="hint" style="margin-left:auto">3 个目录 · 1 个已排除</span></div>
+      </div>
+
+      <!-- 文件列表 -->
+      <div class="card pane">
+        <div class="pane-head"><span class="lbl">src 下的文件</span>
+          <span class="hint">共 862 个文件（约 2.1 GB），当前列出前 200 个</span>
+        </div>
+        <div style="display:flex;gap:8px;padding:8px 12px 6px"><span class="anno">5</span>
+          <div class="input" style="flex:1;color:var(--TextMuted)">按文件名过滤已载入的文件</div>
+          <span class="btn">全选</span><span class="btn">全不选</span>
+        </div>
+        <div style="flex:1;overflow:hidden">
+          <table class="grid">
+            <tr><th style="width:38px;text-align:center"><span class="chk half">–</span></th><th>文件名</th><th style="width:82px">大小</th><th style="width:126px">修改时间</th></tr>
+            <tr><td style="text-align:center"><span class="chk on">✓</span></td><td class="mono">App.xaml.cs</td><td>18.4 KB</td><td>2026-12-15 09:12</td></tr>
+            <tr class="sel"><td style="text-align:center"><span class="chk on">✓</span></td><td class="mono">MainViewModel.cs</td><td>46.1 KB</td><td>2026-12-15 14:40</td></tr>
+            <tr><td style="text-align:center"><span class="chk on">✓</span></td><td class="mono">ThemeManager.cs</td><td>2.1 KB</td><td>2026-12-14 18:03</td></tr>
+            <tr style="opacity:.55"><td style="text-align:center"><span class="chk"></span></td><td class="mono">bin\Debug\RoboGUI.exe</td><td>162 MB</td><td>2026-12-15 15:02</td></tr>
+            <tr><td style="text-align:center"><span class="chk on">✓</span></td><td class="mono">UiStrings.cs</td><td>7.9 KB</td><td>2026-12-13 11:27</td></tr>
+            <tr><td style="text-align:center"><span class="chk on">✓</span></td><td class="mono">Loc.cs</td><td>24.3 KB</td><td>2026-12-13 11:27</td></tr>
+          </table>
+        </div>
+        <div class="pane-foot"><span class="hint">取消勾选的文件不会被拷贝。</span>
+          <span class="btn ghost" style="margin-left:auto">显示更多</span><span class="btn ghost">显示全部</span>
+        </div>
+      </div>
+
+      <!-- 选项 -->
+      <div class="card pane">
+        <div class="pane-head"><span class="anno">6</span><span class="lbl">拷贝选项</span><span class="hint" style="margin-left:auto">滚动查看全部</span></div>
+        <div class="pane-body" style="padding:0 12px 8px">
+          <div class="opt-group">
+            <div class="opt-title">结构与方式</div>
+            <div class="field"><div class="hint">目标结构</div><div class="combo">目标\源文件夹名\…（默认）</div></div>
+            <div class="field"><div class="hint">拷贝方式</div><div class="combo">镜像 /MIR（删除目标多余内容）</div></div>
+            <div class="warnbox">镜像模式会删除目标中源里不存在的文件与目录。
+              <div class="chkrow"><span class="chk"></span><span>我已了解，允许删除目标多余内容</span></div>
+            </div>
+          </div>
+          <div class="opt-group">
+            <div class="opt-title">性能与重试</div>
+            <div class="tri">
+              <div><div class="hint">线程 /MT</div><div class="combo">16</div></div>
+              <div><div class="hint">重试 /R</div><div class="combo">3</div></div>
+              <div><div class="hint">等待秒 /W</div><div class="combo">5</div></div>
+            </div>
+          </div>
+          <div class="opt-group">
+            <div class="opt-title">输出与高级</div>
+            <div class="chkrow"><span class="chk on">✓</span><span>跳过联接点 /XJ（推荐）</span></div>
+            <div class="chkrow"><span class="chk on">✓</span><span>输出完整路径与字节数</span></div>
+            <div class="chkrow"><span class="chk on">✓</span><span>详细日志 /V</span></div>
+            <div class="chkrow"><span class="chk on">✓</span><span>保留目录时间戳 /DCOPY:DAT</span></div>
+            <div class="chkrow"><span class="chk"></span><span>预演 /L（只列出不复制）</span></div>
+            <div class="chkrow"><span class="chk"></span><span>小文件打包通道（TAR）</span></div>
+            <div class="hint">适合文件多且体积小的目录；本地盘收益通常大于网络共享。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 运行区：进度 -->
+    <div class="card run">
+      <div class="run-top"><span class="anno">7</span><span class="t">正在拷贝 MyApp</span>
+        <span class="unit-chip">作业单元 2 / 4</span>
+        <span class="pct">42%</span>
+      </div>
+      <div class="bar"><i></i></div>
+      <div class="metrics">
+        <div class="metric"><div class="k">已传输</div><div class="v">1.34 GB / 3.20 GB</div></div>
+        <div class="metric"><div class="k">当前速度</div><div class="v">86.4 MB/s</div></div>
+        <div class="metric"><div class="k">剩余时间</div><div class="v">约 22 秒</div></div>
+        <div class="counts">已复制 <b>538</b> · 跳过 <b>211</b> · 失败 <b style="color:var(--DangerText)">0</b></div>
+      </div>
+      <div class="curfile"><span>当前文件</span><span class="mono">E:\Projects\MyApp\src\RoboGUI.Core\Robocopy\RobocopyRunner.cs</span></div>
+    </div>
+
+    <!-- 运行区：已暂停 -->
+    <div class="card paused">
+      <div class="pane-head" style="padding:0 0 6px;border:none"><span class="anno">8</span><span class="lbl">已暂停的拷贝任务</span><span class="hint">断点已保存，可随时继续</span></div>
+      <div class="paused-row"><div class="info"><b>E:\Projects\Docs 等 2 个目录 → \\NAS\Backup\Docs</b>
+        <span>剩余 412 个文件 / 1.1 GB · 已完成 806 个文件 · 暂停于 12-15 14:52:07</span></div>
+        <span class="btn primary" style="height:28px;padding:0 14px;font-size:12px">继续拷贝</span><span class="btn ghost">放弃</span></div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <div class="tab-head"><span class="anno">9</span>
+        <div class="tab">命令预览</div>
+        <div class="tab on">检查 <span class="badge">2</span></div>
+        <div class="tab">运行日志</div>
+        <div class="tab">历史运行</div>
+      </div>
+      <div class="tab-body">
+        <table class="grid">
+          <tr><th style="width:96px">级别</th><th>说明</th><th style="width:340px">详情</th></tr>
+          <tr><td style="color:var(--DangerText);font-weight:600">错误</td><td>目标路径不可写</td><td class="hint">\\NAS\Backup\MyApp 无写入权限（拒绝访问）</td></tr>
+          <tr><td style="color:var(--AmberText);font-weight:600">警告</td><td>目标已存在同名目录</td><td class="hint">镜像模式会删除其中 12 个多余文件</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- 底部操作栏 -->
+    <div class="actionbar"><span class="anno">10</span>
+      <span class="btn tall">上次报告</span>
+      <span class="btn tall">复制命令行</span>
+      <span class="hint" style="margin-left:6px">上次运行：12-15 14:52 · 存在失败项</span>
+      <div class="right">
+        <span class="btn tall">预演 /L</span>
+        <span class="btn primary">开始拷贝</span>
+        <span class="sep"></span>
+        <span class="btn tall">暂停</span>
+        <span class="btn tall danger">取消</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<h2 class="sec">② 主窗口 · 深色<small>同一套画刷键，仅 ThemeManager 配色表取值不同</small></h2>
+<div id="main-dark"></div>
+
+<h2 class="sec">③ 报告窗口<small>1080×700 · 独立 ReportWindow</small></h2>
+<div class="win" style="width:1080px">
+  <div class="titlebar"><span>▣</span><span class="tb-title">拷贝结果报告</span><span class="tb-btn">—</span><span class="tb-btn">▢</span><span class="tb-btn">✕</span></div>
+  <div class="win-body">
+    <div class="rep-head">
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:10px"><span class="anno">11</span>
+          <span style="font-size:18px;font-weight:700">拷贝结束，存在失败项</span>
+          <span class="rep-badge fail">退出码 8</span>
+        </div>
+        <div class="hint" style="margin-top:5px;font-size:12px">开始 2026-12-15 14:52:07 · 方式 镜像 /MIR · 结构 目标\源文件夹名 · 计划 1,284 个文件 / 3.2 GB</div>
+      </div>
+    </div>
+
+    <div class="kpi">
+      <div class="card ok"><div class="v" style="color:var(--SuccessText)">1,074</div><div class="k">已复制</div></div>
+      <div class="card"><div class="v" style="color:var(--NeutralText)">211</div><div class="k">已跳过</div></div>
+      <div class="card amber"><div class="v" style="color:var(--AmberText)">12</div><div class="k">目标多余</div></div>
+      <div class="card err"><div class="v" style="color:var(--DangerText)">3</div><div class="k">失败/不匹配</div></div>
+      <div class="card acc"><div class="v" style="color:var(--Accent)">2.7 GB</div><div class="k">复制字节</div></div>
+      <div class="card"><div class="v">3 分 12 秒</div><div class="k">耗时</div></div>
+    </div>
+
+    <div class="card" style="padding:8px 12px;font-size:11px;line-height:1.7">
+      <span class="anno">12</span> 作业单元 1/4 · src（862 文件 / 2.1 GB）· 完成　｜　作业单元 2/4 · docs（96 文件 / 48 MB）· 完成　｜　作业单元 3/4 · assets（116 文件 / 1.1 GB）· 失败 3 项
+    </div>
+
+    <div class="toolbar"><span class="anno">13</span>
+      <div class="combo" style="width:170px">失败/不匹配</div>
+      <div class="input" style="width:260px;color:var(--TextMuted)">按路径搜索明细</div>
+      <div class="right">
+        <span class="btn tall">导出 CSV</span><span class="btn tall">导出 HTML</span>
+        <span class="btn primary">只重试失败项</span>
+        <span class="sep" style="width:1px;height:20px;background:var(--CardBorder)"></span>
+        <span class="btn tall">关闭</span>
+      </div>
+    </div>
+
+    <div class="card" style="overflow:hidden">
+      <table class="grid">
+        <tr><th style="width:110px">类型</th><th style="width:92px">大小</th><th>路径</th><th style="width:92px">作业单元</th></tr>
+        <tr><td style="color:var(--DangerText);font-weight:600">失败</td><td>18.4 KB</td><td class="mono">assets\img\banner.png</td><td>3</td></tr>
+        <tr><td style="color:var(--DangerText);font-weight:600">失败</td><td>2.1 MB</td><td class="mono">assets\video\intro.mp4</td><td>3</td></tr>
+        <tr><td style="color:var(--DangerText);font-weight:600">不匹配</td><td>46.1 KB</td><td class="mono">assets\fonts\brand.ttf</td><td>3</td></tr>
+      </table>
+    </div>
+
+    <div style="display:flex;align-items:center;font-size:12px;color:var(--TextMuted)">
+      <span>显示 3 条（共 1,300 条明细）</span>
+      <span style="margin-left:auto;color:var(--AmberText);font-size:11px">明细条目超过上限（300,000 条）时仅保留前 300,000 条</span>
+      <span style="margin-left:12px;font-size:11px">已导出 CSV: D:\report.csv</span>
+    </div>
+  </div>
+</div>
+
+<h2 class="sec">④ 状态变体<small>同一布局下的空状态 / 危险确认 / 完成态</small></h2>
+<div class="variants">
+  <div class="variant">
+    <h4>A. 未选择源（空状态）</h4>
+    <div class="status-pill" style="margin:0 0 8px"><span class="dot"></span><span>请先选择源文件夹</span></div>
+    <div class="card" style="padding:26px 12px;text-align:center">
+      <div style="font-size:22px;color:var(--TextMuted)">📁</div>
+      <div style="font-size:13px;font-weight:600;margin-top:6px">尚未选择源文件夹</div>
+      <div class="hint" style="margin:6px 0 10px">在上方填写路径，或点「浏览…」选择；支持 UNC 路径</div>
+      <span class="btn">浏览…</span>
+    </div>
+  </div>
+  <div class="variant">
+    <h4>B. 镜像未确认（危险态）</h4>
+    <div class="status-pill warn" style="margin:0 0 8px"><span class="dot"></span><span>镜像模式会删除目标多余内容，请先勾选确认</span></div>
+    <div class="warnbox">镜像模式会删除目标中源里不存在的文件与目录。
+      <div class="chkrow"><span class="chk"></span><span>我已了解，允许删除目标多余内容</span></div>
+    </div>
+    <div class="actionbar"><div class="right"><span class="btn tall" style="opacity:.45">预演 /L</span><span class="btn primary" style="opacity:.45">开始拷贝</span></div></div>
+  </div>
+  <div class="variant">
+    <h4>C. 完成态（含失败）</h4>
+    <div class="status-pill err" style="margin:0 0 8px"><span class="dot"></span><span>拷贝结束，存在失败项</span></div>
+    <div class="card run" style="padding:10px 12px">
+      <div class="run-top"><span class="t">拷贝结束，存在失败项</span><span class="pct" style="color:var(--SuccessText)">100%</span></div>
+      <div class="bar"><i style="width:100%;background:var(--SuccessText)"></i></div>
+      <div class="counts" style="text-align:left">已复制 <b>1,074</b> · 跳过 <b>211</b> · 失败 <b style="color:var(--DangerText)">3</b></div>
+    </div>
+  </div>
+</div>
+
+<h2 class="sec">⑤ 落地清单与规范</h2>
+<div class="spec">
+  <h3>改动标注</h3>
+  <div class="anno-row"><span class="anno">1</span><div><b>应用栏 + 状态胶囊</b>：标题、副标题、状态、深色开关、语言下拉收成一行；<code>Status</code> 从右上角小字改为居中胶囊，按状态切换底色（新增 <code>StatusKind</code> 枚举属性 → 用 <code>DataTrigger</code> 换 <code>AccentSoft/WarnBg/DangerBg/SuccessBg</code>）。<span class="tagx t-xaml">XAML 重排</span><span class="tagx t-vm">需 VM 新增 StatusKind</span></div></div>
+  <div class="anno-row"><span class="anno">2</span><div><b>深色模式开关</b>：仍绑定 <code>IsDarkMode</code>，仅把 CheckBox 模板换成胶囊开关（纯模板，无新依赖）。<span class="tagx t-xaml">XAML 模板</span></div></div>
+  <div class="anno-row"><span class="anno">3</span><div><b>路径卡合一 + 计划摘要条</b>：源/目标并排放进同一张卡，中间加方向箭头；原底部的 <code>PlanSummary</code> 上移为卡片底部摘要条，底部操作栏因此只留按钮。<span class="tagx t-xaml">XAML 重排</span></div></div>
+  <div class="anno-row"><span class="anno">4</span><div><b>目录树卡片头</b>：标题 + 副标题 + 工具按钮统一为 <code>PaneHeader</code> 样式（13px 标题、11px 副标题、右侧按钮组），底部汇总条固定在卡片底。<span class="tagx t-xaml">新增 PaneHeader 样式</span></div></div>
+  <div class="anno-row"><span class="anno">5</span><div><b>文件区过滤条</b>：过滤框与全选/全不选同一行；表头复选框显示三态（半选），列宽改为 <code>*</code> + 固定列，路径列自适应。<span class="tagx t-xaml">XAML</span></div></div>
+  <div class="anno-row"><span class="anno">6</span><div><b>选项分组</b>：拆成「结构与方式 / 性能与重试 / 输出与高级」三组，组间 1px <code>Divider</code> 分隔；镜像警告加左侧 3px 琥珀竖条；滚动条仅在内容超出时出现。<span class="tagx t-xaml">XAML</span><span class="tagx t-res">新增 Divider 画刷</span></div></div>
+  <div class="anno-row"><span class="anno">7</span><div><b>进度卡重排</b>：标题行（标题 + 作业单元 chip + 26px 百分比）→ 8px 圆角进度条 → 三格指标（已传输 / 速度 / 剩余时间）+ 右侧计数 → 当前文件单行等宽省略。全部复用现有 <code>Progress*Text</code> 属性，作业单元 chip 取自 <code>ProgressTitle</code> 需拆分为 <code>ProgressUnitText</code>。<span class="tagx t-vm">需 VM 拆出 ProgressUnitText</span></div></div>
+  <div class="anno-row"><span class="anno">8</span><div><b>暂停任务卡</b>：加琥珀色左边框，与进度卡共用「运行区」；按钮改为主按钮 + 幽灵按钮，标题行加「断点已保存」说明。<span class="tagx t-xaml">XAML</span></div></div>
+  <div class="anno-row"><span class="anno">9</span><div><b>Tab 头 + 计数徽标</b>：「检查」页头显示 <code>Issues.Count</code> 徽标（直接绑定集合的 <code>Count</code>，无需改 VM）；选中页签底部与内容区边框重叠 1px，视觉连成一体。<span class="tagx t-xaml">XAML</span></div></div>
+  <div class="anno-row"><span class="anno">10</span><div><b>操作栏分组</b>：左侧只读操作（上次报告 / 复制命令行），右侧执行流（预演 → 开始 → 暂停 → 取消），取消改危险描边按钮；按钮统一 32px 高。<span class="tagx t-xaml">XAML</span><span class="tagx t-res">新增 DangerBg 画刷</span></div></div>
+  <div class="anno-row"><span class="anno">11</span><div><b>报告头</b>：标题旁加退出码徽标（<code>ResultTitle</code> 右侧），副标题保留单行摘要。<span class="tagx t-vm">需 VM 新增 ExitCodeBadgeText</span></div></div>
+  <div class="anno-row"><span class="anno">12</span><div><b>作业单元行</b>：由多行文本改为单行横向排列，超出时横向滚动；失败单元用 <code>DangerText</code> 标色（需 VM 给行加状态）。<span class="tagx t-vm">需 VM 调整 UnitLines 结构</span></div></div>
+  <div class="anno-row"><span class="anno">13</span><div><b>报告工具条</b>：筛选/搜索在左，导出与重试在右，关闭单独分隔；主按钮只保留「只重试失败项」。<span class="tagx t-xaml">XAML</span></div></div>
+
+  <h3>规范</h3>
+  <table>
+    <tr><th style="width:110px">项</th><th>取值</th></tr>
+    <tr><td>间距</td><td>窗口内边距 14；区块间距 10；卡片内边距 10–12；行高 26；控件间距 8</td></tr>
+    <tr><td>字号</td><td>应用标题 16/600 · 卡片标题 13/600 · 正文 12 · 辅助 11 · 百分比 26/700 · 报告 KPI 20/700</td></tr>
+    <tr><td>圆角</td><td>卡片 8 · 按钮 6 · 输入 5 · 胶囊 999 · 进度条 999</td></tr>
+    <tr><td>边框</td><td>卡片 1px <code>CardBorder</code>；组间分隔 1px <code>Divider</code>；表头下边框 1px <code>CardBorder</code></td></tr>
+    <tr><td>状态色</td><td>进行中 <code>Accent</code> · 成功 <code>SuccessText</code> · 警告 <code>AmberText/WarnBg</code> · 失败 <code>DangerText/DangerBg</code> · 中性 <code>NeutralText</code></td></tr>
+    <tr><td>字体</td><td>界面 Microsoft YaHei UI / Segoe UI；路径、命令、日志 Consolas / Cascadia Mono</td></tr>
+  </table>
+
+  <h3>建议新增的 5 个画刷键（同时加到 App.xaml 与 ThemeManager.Colors）</h3>
+  <table>
+    <tr><th style="width:130px">键</th><th style="width:110px">浅色</th><th style="width:110px">深色</th><th>用途</th></tr>
+    <tr><td><code>AccentSoft</code></td><td>#EAF1FF</td><td>#1E2A3D</td><td>状态胶囊底色、方向箭头底色、计划标签</td></tr>
+    <tr><td><code>SuccessBg</code></td><td>#E8F6EC</td><td>#16301F</td><td>成功胶囊、完成态报告徽标</td></tr>
+    <tr><td><code>DangerBg</code></td><td>#FDECEA</td><td>#3A1D1B</td><td>失败胶囊、错误提示底色</td></tr>
+    <tr><td><code>Divider</code></td><td>#EDF0F4</td><td>#252C36</td><td>组间分隔线、表格行分隔</td></tr>
+    <tr><td><code>Shadow</code></td><td>rgba(16,24,40,.08)</td><td>rgba(0,0,0,.35)</td><td>卡片/下拉阴影（可选）</td></tr>
+  </table>
+
+  <h3>现有画刷（保持不变）</h3>
+  <div class="swatches">
+    <div class="sw"><i style="background:#F2F4F7"></i><span>WindowBg</span></div>
+    <div class="sw"><i style="background:#FFFFFF;border-bottom:1px solid #E3E6EB"></i><span>CardBg</span></div>
+    <div class="sw"><i style="background:#FAFBFC"></i><span>PanelBg</span></div>
+    <div class="sw"><i style="background:#EEF1F6"></i><span>HeaderBg</span></div>
+    <div class="sw"><i style="background:#DCE8FF"></i><span>SelectionBg</span></div>
+    <div class="sw"><i style="background:#E6EAF1"></i><span>ProgressTrack</span></div>
+    <div class="sw"><i style="background:#1B2430"></i><span>TextPrimary</span></div>
+    <div class="sw"><i style="background:#6B7280"></i><span>TextMuted</span></div>
+    <div class="sw"><i style="background:#2F6FED"></i><span>Accent</span></div>
+    <div class="sw"><i style="background:#15803D"></i><span>SuccessText</span></div>
+    <div class="sw"><i style="background:#B45309"></i><span>AmberText</span></div>
+    <div class="sw"><i style="background:#B42318"></i><span>DangerText</span></div>
+  </div>
+
+  <h3>需要 ViewModel 配合的 4 处（其余全部是 XAML/样式）</h3>
+  <table>
+    <tr><th style="width:200px">属性</th><th style="width:130px">所在</th><th>说明</th></tr>
+    <tr><td><code>StatusKind</code>（枚举）</td><td>MainViewModel</td><td>Info / Success / Warning / Error，用于状态胶囊底色与圆点</td></tr>
+    <tr><td><code>ProgressUnitText</code></td><td>MainViewModel</td><td>把「作业单元 2/4」从 <code>ProgressTitle</code> 拆出，标题行显示 chip</td></tr>
+    <tr><td><code>ExitCodeBadgeText</code></td><td>ReportViewModel</td><td>如「退出码 8」，用于报告头徽标</td></tr>
+    <tr><td><code>UnitLines</code> 结构化</td><td>ReportViewModel</td><td>每行带 <code>IsFailed</code>，便于横向单行排布与标色</td></tr>
+  </table>
+</div>
+
+<script>
+  // 按窗口宽度等比缩放，避免窄屏出现横向滚动条
+  (function () {
+    function fit() {
+      var w = document.documentElement.clientWidth;
+      document.body.style.zoom = Math.min(1, (w - 24) / 1400).toFixed(3);
+    }
+    fit();
+    window.addEventListener('resize', fit);
+  })();
+
+  // 深色版直接复用浅色版结构，只套 .dark 配色
+  (function () {
+    var src = document.getElementById('main-src');
+    var dst = document.getElementById('main-dark');
+    var clone = src.cloneNode(true);
+    clone.removeAttribute('id');
+    clone.className = 'dark';
+    dst.appendChild(clone);
+  })();
+</script>
+</body>
+</html>

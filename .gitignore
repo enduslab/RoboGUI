@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+.dotnet-sdk/
+.tmp/
+.tmp*/
+*.user
+TestResults/
+dist/
+publish/
+
